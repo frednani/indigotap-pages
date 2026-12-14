@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndigoTap Seitenvorlage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one phone-width column. Language switch, header with live open/closed status, quick action buttons, tabs for Karte / Aktuell / Infos. Everything is rendered from the CLIENT block in the chosen language; accent colour comes from CLIENT.accent. Arabic switches the page to right-to-left. */
+:root {
+  --bg: #f5f6fb; --surface: #ffffff; --fg: #14163a; --muted: #565b7d; --line: #dadef0;
+  --accent: #262c85; --accent-fg: #ffffff; --soft: #e8ebfa; --ok: #1f7a4d; --warn: #a63d3d; --note: #fff4d6; --note-fg: #4a3500;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0f2b; --surface: #161a46; --fg: #eceefd; --muted: #a4a9d4; --line: #2b3070; --soft: #131738;
+    --ok: #5fcf97; --warn: #ef8a8a; --note: #3a2f0d; --note-fg: #f3deaa; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0f2b; --surface: #161a46; --fg: #eceefd; --muted: #a4a9d4; --line: #2b3070; --soft: #131738;
+  --ok: #5fcf97; --warn: #ef8a8a; --note: #3a2f0d; --note-fg: #f3deaa; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.app { max-width: 520px; margin: 0 auto; padding-block: 20px 40px; display: flex; flex-direction: column; gap: 18px; }
+.langs { display: flex; flex-wrap: wrap; gap: 8px; }
+.langs[hidden] { display: none; }
+.lang { appearance: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; }
+.lang[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.lang:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.banner { background: var(--note); color: var(--note-fg); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 500; }
+.banner[hidden], .demo[hidden] { display: none; }
+.demo { font-size: 12px; color: var(--muted); text-align: center; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1.08; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin: 0 0 4px; }
+.tag { margin: 6px 0 0; color: var(--muted); }
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-top: 10px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.status.open .dot { background: var(--ok); } .status.closed .dot { background: var(--warn); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.act { appearance: none; cursor: pointer; text-decoration: none; text-align: start; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.act b { font-family: var(--font-display); font-size: 17px; }
+.act span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.act.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.act.primary span { color: inherit; opacity: .85; }
+.act:focus-visible, .tab:focus-visible, .link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { appearance: none; background: none; border: 0; font: inherit; font-weight: 600; color: var(--muted); padding: 10px 14px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.panel { display: flex; flex-direction: column; gap: 22px; }
+.panel[hidden] { display: none; }
+.cat { display: flex; flex-direction: column; }
+.item { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+.item > div { min-width: 0; }
+.item .n { font-weight: 600; overflow-wrap: anywhere; }
+.item .d { font-size: 14px; color: var(--muted); }
+.price { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.ev { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.ev .w { font-size: 13px; font-weight: 600; color: var(--muted); }
+.ev .p { font-weight: 600; font-variant-numeric: tabular-nums; }
+.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.hours td { padding: 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.hours td:last-child { text-align: end; }
+.hours tr.today td { font-weight: 700; }
+.info p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.link { color: var(--fg); font-weight: 600; }
+.btn { display: inline-block; text-decoration: none; font-weight: 600; padding: 11px 18px; border-radius: 10px; background: var(--accent); color: var(--accent-fg); align-self: flex-start; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px); text-align: center; z-index: 20; }
+.toast[hidden] { display: none; }
+.credit { font-size: 12px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ============ HIER ANPASSEN: Daten des Betriebs ============ -->
+<!-- Texte können einfach "Text" sein (nur Deutsch) oder { de: "...", en: "...", tr: "...", ar: "..." }. Fehlt eine Sprache, wird Englisch, dann Deutsch gezeigt. -->
+<script>
+var CLIENT = {
+  demo: true,
+  demoText: { de: "Entwurf von IndigoTap, noch nicht vom Betrieb freigegeben", en: "Draft by IndigoTap, not yet approved by the business", tr: "IndigoTap taslağı, işletme tarafından henüz onaylanmadı", ar: "مسودة من IndigoTap لم يوافق عليها النشاط التجاري بعد" },
+  langs: ["de", "en", "tr", "ar"],
+  name: "Tarmstedter Hof",
+  tagline: {
+    de: "Norddeutsche Küche, Steaks und Burger. Auch zum Mitnehmen.",
+    en: "North German cooking, steaks and burgers. Also to take away.",
+    tr: "Kuzey Almanya mutfağı, biftek ve burger. Paket olarak da alabilirsiniz.",
+    ar: "مطبخ شمال ألمانيا وستيك وبرغر. ويمكن الطلب للأخذ أيضًا."
+  },
+  accent: "#6b1210",
+  address: "Hauptstraße 16, 27412 Tarmstedt",
+  phone: "+49 4283 8440",
+  phoneSub: { de: "Reservieren oder zum Abholen bestellen", en: "Book a table or order takeaway", tr: "Rezervasyon veya paket sipariş", ar: "احجز طاولة أو اطلب للأخذ" },
+  whatsapp: "",
+  website: "https://www.tarmstedter-hof.de/",
+  reviewUrl: "https://search.google.com/local/writereview?placeid=ChIJZabHvDc9sUcRautbiPqfMGQ",
+  tz: "Europe/Berlin",
+  hours: {
+    mon: null, tue: null,
+    wed: [["17:00", "22:00"]], thu: [["17:00", "22:00"]], fri: [["17:00", "22:00"]],
+    sat: [["17:00", "22:00"]], sun: [["17:00", "22:00"]]
+  },
+  closures: [],
+  menu: {
+    note: {
+      de: "Alle Gerichte gibt es auch zum Abholen. Hinweise zu Allergenen stehen unten auf der Speisekarte.",
+      en: "All dishes are also available to take away. Allergen information is at the bottom of the menu. The menu itself is in German; please ask the staff if you need help.",
+      tr: "Tüm yemekler paket olarak da alınabilir. Alerjen bilgileri menünün altında yer alır. Menü Almanca yazılmıştır; yardım için lütfen personele sorun.",
+      ar: "جميع الأطباق متاحة أيضًا للأخذ. معلومات مسببات الحساسية في أسفل القائمة. القائمة مكتوبة بالألمانية، يرجى سؤال الموظفين إذا احتجتم إلى مساعدة."
+    },
+    link: "https://www.tarmstedter-hof.de/speisekarte/",
+    linkLabel: { de: "Speisekarte öffnen", en: "Open the menu (German)", tr: "Menüyü aç (Almanca)", ar: "افتح القائمة (بالألمانية)" },
+    link2: "https://www.tarmstedter-hof.de/speisekarte/spargelkarte/",
+    link2Label: { de: "Spargelkarte öffnen", en: "Open the asparagus menu (German)", tr: "Kuşkonmaz menüsünü aç (Almanca)", ar: "افتح قائمة الهليون (بالألمانية)" },
+    categories: []
+  },
+  events: [],
+  credit: true
+};
+
+</script>
+<!-- ============ Ab hier nichts ändern ============ -->
+
+<div class="app">
+  <div class="langs" id="langs" role="group" hidden></div>
+  <div class="demo" id="demo" hidden></div>
+  <div class="banner" id="banner" hidden></div>
+  <header>
+    <h1 id="name"></h1>
+    <p class="tag" id="tag"></p>
+    <div class="status" id="status"><span class="dot"></span><span id="status-text"></span></div>
+  </header>
+  <nav class="actions" id="actions"></nav>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <main id="panels"></main>
+  <div class="credit" id="credit" hidden></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  var C = CLIENT, $ = function (id) { return document.getElementById(id); };
+  var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  var TZ = C.tz || "Europe/Berlin";
+
+  // ---- Feste Texte der Seite in allen Sprachen ----
+  var UI = {
+    de: { langLabel: "Sprache", openNow: "Jetzt geöffnet, bis {t} Uhr", opensToday: "Geschlossen, öffnet heute um {t} Uhr", opensTomorrow: "Geschlossen, öffnet morgen um {t} Uhr", opensOn: "Geschlossen, öffnet {d} um {t} Uhr", closed: "Geschlossen", closedUntil: "Geschlossen bis {d}", closedUntilNote: "Geschlossen bis {d} ({n})", bannerNow: "Betriebsurlaub bis {d}", bannerNowNote: "Betriebsurlaub bis {d}: {n}.", bannerSoon: "Ab {a} bis {b} geschlossen", bannerSoonNote: "Ab {a} bis {b} geschlossen: {n}.", closedFromTo: "Geschlossen {a} bis {b}", closedOn: "Geschlossen {a}", range: "{a} bis {b} Uhr", restDay: "Ruhetag", tabMenu: "Karte", tabEvents: "Aktuell", tabInfo: "Infos", hoursTitle: "Öffnungszeiten", contactTitle: "Kontakt", phone: "Telefon", fullMenu: "Komplette Speisekarte öffnen", aMenu: "Speisekarte", aMenuSub: "Gerichte und Preise", aReview: "Bewerten", aReviewSub: "Bei Google, in 20 Sekunden", aCall: "Anrufen", aWa: "WhatsApp", aWaSub: "Nachricht schreiben", aRoute: "Route", aRouteSub: "Zum Betrieb navigieren", demoReview: "Hier öffnet sich das Google-Bewertungsformular des Betriebs.", credit: "Seite von IndigoTap" },
+    en: { langLabel: "Language", openNow: "Open now, until {t}", opensToday: "Closed, opens today at {t}", opensTomorrow: "Closed, opens tomorrow at {t}", opensOn: "Closed, opens {d} at {t}", closed: "Closed", closedUntil: "Closed until {d}", closedUntilNote: "Closed until {d} ({n})", bannerNow: "Closed until {d}", bannerNowNote: "Closed until {d}: {n}.", bannerSoon: "Closed from {a} to {b}", bannerSoonNote: "Closed from {a} to {b}: {n}.", closedFromTo: "Closed {a} to {b}", closedOn: "Closed {a}", range: "{a} – {b}", restDay: "Closed", tabMenu: "Menu", tabEvents: "Current", tabInfo: "Info", hoursTitle: "Opening hours", contactTitle: "Contact", phone: "Phone", fullMenu: "Open the full menu", aMenu: "Menu", aMenuSub: "Dishes and prices", aReview: "Review", aReviewSub: "On Google, in 20 seconds", aCall: "Call", aWa: "WhatsApp", aWaSub: "Send a message", aRoute: "Directions", aRouteSub: "Navigate there", demoReview: "This opens the business's Google review form.", credit: "Page by IndigoTap" },
+    tr: { langLabel: "Dil", openNow: "Şu an açık, {t} saatine kadar", opensToday: "Kapalı, bugün {t} saatinde açılıyor", opensTomorrow: "Kapalı, yarın {t} saatinde açılıyor", opensOn: "Kapalı, açılış: {d}, {t}", closed: "Kapalı", closedUntil: "{d} tarihine kadar kapalı", closedUntilNote: "{d} tarihine kadar kapalı ({n})", bannerNow: "{d} tarihine kadar kapalı", bannerNowNote: "{d} tarihine kadar kapalı: {n}.", bannerSoon: "{a} – {b} arasında kapalı", bannerSoonNote: "{a} – {b} arasında kapalı: {n}.", closedFromTo: "Kapalı: {a} – {b}", closedOn: "Kapalı: {a}", range: "{a} – {b}", restDay: "Kapalı", tabMenu: "Menü", tabEvents: "Güncel", tabInfo: "Bilgi", hoursTitle: "Çalışma saatleri", contactTitle: "İletişim", phone: "Telefon", fullMenu: "Tüm menüyü aç", aMenu: "Menü", aMenuSub: "Yemekler ve fiyatlar", aReview: "Değerlendir", aReviewSub: "Google'da, 20 saniyede", aCall: "Ara", aWa: "WhatsApp", aWaSub: "Mesaj yaz", aRoute: "Yol tarifi", aRouteSub: "Yol tarifi al", demoReview: "Burada işletmenin Google değerlendirme formu açılır.", credit: "IndigoTap sayfası" },
+    ar: { langLabel: "اللغة", openNow: "مفتوح الآن حتى {t}", opensToday: "مغلق، يفتح اليوم الساعة {t}", opensTomorrow: "مغلق، يفتح غدًا الساعة {t}", opensOn: "مغلق، يفتح {d} الساعة {t}", closed: "مغلق", closedUntil: "مغلق حتى {d}", closedUntilNote: "مغلق حتى {d} ({n})", bannerNow: "مغلق حتى {d}", bannerNowNote: "مغلق حتى {d}: {n}.", bannerSoon: "مغلق من {a} إلى {b}", bannerSoonNote: "مغلق من {a} إلى {b}: {n}.", closedFromTo: "مغلق من {a} إلى {b}", closedOn: "مغلق {a}", range: "{a} – {b}", restDay: "مغلق", tabMenu: "القائمة", tabEvents: "الجديد", tabInfo: "معلومات", hoursTitle: "ساعات العمل", contactTitle: "الاتصال", phone: "الهاتف", fullMenu: "افتح القائمة الكاملة", aMenu: "القائمة", aMenuSub: "الأطباق والأسعار", aReview: "قيّم", aReviewSub: "على Google في 20 ثانية", aCall: "اتصل", aWa: "واتساب", aWaSub: "أرسل رسالة", aRoute: "الاتجاهات", aRouteSub: "انتقل إلى المكان", demoReview: "هنا يُفتح نموذج تقييم Google الخاص بالنشاط التجاري.", credit: "صفحة من IndigoTap" },
+    es: { langLabel: "Idioma", openNow: "Abierto ahora, hasta las {t}", opensToday: "Cerrado, abre hoy a las {t}", opensTomorrow: "Cerrado, abre mañana a las {t}", opensOn: "Cerrado, abre {d} a las {t}", closed: "Cerrado", closedUntil: "Cerrado hasta el {d}", closedUntilNote: "Cerrado hasta el {d} ({n})", bannerNow: "Cerrado hasta el {d}", bannerNowNote: "Cerrado hasta el {d}: {n}.", bannerSoon: "Cerrado del {a} al {b}", bannerSoonNote: "Cerrado del {a} al {b}: {n}.", closedFromTo: "Cerrado del {a} al {b}", closedOn: "Cerrado {a}", range: "{a} – {b}", restDay: "Cerrado", tabMenu: "Carta", tabEvents: "Novedades", tabInfo: "Info", hoursTitle: "Horario", contactTitle: "Contacto", phone: "Teléfono", fullMenu: "Abrir la carta completa", aMenu: "Carta", aMenuSub: "Platos y precios", aReview: "Opinar", aReviewSub: "En Google, en 20 segundos", aCall: "Llamar", aWa: "WhatsApp", aWaSub: "Escribir un mensaje", aRoute: "Cómo llegar", aRouteSub: "Navegar hasta aquí", demoReview: "Aquí se abre el formulario de opiniones de Google del negocio.", credit: "Página de IndigoTap" },
+    fr: { langLabel: "Langue", openNow: "Ouvert maintenant, jusqu'à {t}", opensToday: "Fermé, ouvre aujourd'hui à {t}", opensTomorrow: "Fermé, ouvre demain à {t}", opensOn: "Fermé, ouvre {d} à {t}", closed: "Fermé", closedUntil: "Fermé jusqu'au {d}", closedUntilNote: "Fermé jusqu'au {d} ({n})", bannerNow: "Fermé jusqu'au {d}", bannerNowNote: "Fermé jusqu'au {d} : {n}.", bannerSoon: "Fermé du {a} au {b}", bannerSoonNote: "Fermé du {a} au {b} : {n}.", closedFromTo: "Fermé du {a} au {b}", closedOn: "Fermé {a}", range: "{a} – {b}", restDay: "Fermé", tabMenu: "Carte", tabEvents: "Actualités", tabInfo: "Infos", hoursTitle: "Horaires", contactTitle: "Contact", phone: "Téléphone", fullMenu: "Ouvrir la carte complète", aMenu: "Carte", aMenuSub: "Plats et prix", aReview: "Avis", aReviewSub: "Sur Google, en 20 secondes", aCall: "Appeler", aWa: "WhatsApp", aWaSub: "Écrire un message", aRoute: "Itinéraire", aRouteSub: "Y aller", demoReview: "Ici s'ouvre le formulaire d'avis Google de l'établissement.", credit: "Page par IndigoTap" }
+  };
+  var LOC = { de: "de-DE", en: "en-GB", tr: "tr-TR", ar: "ar-u-nu-latn", es: "es-ES", fr: "fr-FR" };
+  var NATIVE = { de: "Deutsch", en: "English", tr: "Türkçe", ar: "العربية", es: "Español", fr: "Français" };
+  var langs = (C.langs && C.langs.length ? C.langs : ["de"]).filter(function (l) { return UI[l]; });
+  if (!langs.length) langs = ["de"];
+  var lang = langs[0], tabId = null;
+
+  function t(key, v) { var s = (UI[lang] && UI[lang][key]) || UI.de[key] || key; if (v) for (var k in v) s = s.split("{" + k + "}").join(v[k]); return s; }
+  function L(v) { if (v == null) return ""; if (typeof v === "string") return v; return v[lang] || v.en || v.de || ""; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function isHttps(u) { return typeof u === "string" && /^https:\/\//i.test(u); }
+  function mins(x) { var p = String(x).split(":"); return parseInt(p[0], 10) * 60 + parseInt(p[1] || "0", 10); }
+  function span(r) { var a = mins(r[0]), b = mins(r[1]); if (b <= a) b = 1440; return [a, b]; }
+  function now() {
+    var o = {}; try {
+      new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", hour: "numeric", minute: "numeric", hour12: false, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+      return { day: { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[o.weekday], mins: (parseInt(o.hour, 10) % 24) * 60 + parseInt(o.minute, 10), date: o.year + "-" + o.month + "-" + o.day };
+    } catch (e) { var d = new Date(); return { day: d.getDay(), mins: d.getHours() * 60 + d.getMinutes(), date: d.toISOString().slice(0, 10) }; }
+  }
+  function addDays(iso, n) { var p = iso.split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10); }
+  function fmt(iso, withDay) { var p = iso.split("-"); try { var o = { day: "numeric", month: "short", timeZone: "UTC" }; if (withDay) o.weekday = "short"; return new Intl.DateTimeFormat(LOC[lang], o).format(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))); } catch (e) { return iso; } }
+  function dayName(d) { try { return new Intl.DateTimeFormat(LOC[lang], { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + d))); } catch (e) { return String(d); } }
+  function closureOn(iso) { var l = C.closures || []; for (var i = 0; i < l.length; i++) if (l[i].from <= iso && iso <= l[i].to) return l[i]; return null; }
+  function ranges(day) { return C.hours && C.hours[DAYS[day]] ? C.hours[DAYS[day]] : null; }
+  function hhmm(m) { var h = Math.floor(m / 60) % 24, mm = m % 60; return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm; }
+
+  function status(n) {
+    var cl = closureOn(n.date);
+    if (cl) { var nt = L(cl.note); return { open: false, text: nt ? t("closedUntilNote", { d: fmt(cl.to), n: nt }) : t("closedUntil", { d: fmt(cl.to) }) }; }
+    var rs = ranges(n.day);
+    if (rs) for (var i = 0; i < rs.length; i++) { var s = span(rs[i]); if (n.mins >= s[0] && n.mins < s[1]) return { open: true, text: t("openNow", { t: hhmm(s[1]) }) }; if (n.mins < s[0]) return { open: false, text: t("opensToday", { t: hhmm(s[0]) }) }; }
+    for (var k = 1; k <= 14; k++) {
+      var iso = addDays(n.date, k), d = (n.day + k) % 7, r2 = ranges(d);
+      if (r2 && !closureOn(iso)) return { open: false, text: k === 1 ? t("opensTomorrow", { t: hhmm(span(r2[0])[0]) }) : t("opensOn", { d: fmt(iso, true), t: hhmm(span(r2[0])[0]) }) };
+    }
+    return { open: false, text: t("closed") };
+  }
+
+  var toast = $("toast"), tt;
+  function say(m) { toast.textContent = m; toast.hidden = false; clearTimeout(tt); tt = setTimeout(function () { toast.hidden = true; }, 3200); }
+
+  function choose() {
+    var want = null;
+    try { want = localStorage.getItem("it-lang"); } catch (e) {}
+    try { var q = /[?&]lang=(\w+)/.exec(location.search); if (q) want = q[1]; } catch (e) {}
+    if (!want || langs.indexOf(want) < 0) {
+      want = null;
+      var nl = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]);
+      for (var i = 0; i < nl.length && !want; i++) { var c = String(nl[i]).slice(0, 2).toLowerCase(); if (langs.indexOf(c) >= 0) want = c; }
+    }
+    return want || langs[0];
+  }
+
+  function render() {
+    var n = now(), R = document.documentElement;
+    R.lang = lang; R.dir = lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.style.setProperty("--accent", C.accent || "#262c85");
+    (function () { var h = (C.accent || "#262c85").replace("#", ""); if (h.length === 3) h = h.replace(/(.)/g, "$1$1"); var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); var Lm = (0.299 * r + 0.587 * g + 0.114 * b) / 255; document.documentElement.style.setProperty("--accent-fg", Lm > 0.6 ? "#14163a" : "#ffffff"); })();
+    if (!C.demo) document.title = C.name;
+    $("demo").hidden = !C.demo; $("demo").textContent = L(C.demoText) || "";
+    $("credit").hidden = !C.credit; $("credit").textContent = t("credit");
+    $("name").textContent = C.name; $("tag").textContent = L(C.tagline);
+    var st = status(n); $("status").className = "status " + (st.open ? "open" : "closed"); $("status-text").textContent = st.text;
+
+    // Sprachwahl
+    var lg = $("langs"); lg.innerHTML = ""; lg.hidden = langs.length < 2; lg.setAttribute("aria-label", t("langLabel"));
+    langs.forEach(function (l) {
+      var b = el("button", "lang", NATIVE[l]); b.type = "button"; b.lang = l; b.setAttribute("aria-pressed", String(l === lang));
+      b.addEventListener("click", function () { lang = l; try { localStorage.setItem("it-lang", l); } catch (e) {} render(); });
+      lg.appendChild(b);
+    });
+
+    // Hinweis bei Betriebsurlaub
+    var msg = "", cls = C.closures || [];
+    for (var i = 0; i < cls.length; i++) {
+      var nt = L(cls[i].note);
+      if (cls[i].from <= n.date && n.date <= cls[i].to) { msg = nt ? t("bannerNowNote", { d: fmt(cls[i].to), n: nt }) : t("bannerNow", { d: fmt(cls[i].to) }) + "."; break; }
+      if (cls[i].from > n.date && cls[i].from <= addDays(n.date, 14)) { msg = nt ? t("bannerSoonNote", { a: fmt(cls[i].from), b: fmt(cls[i].to), n: nt }) : t("bannerSoon", { a: fmt(cls[i].from), b: fmt(cls[i].to) }) + "."; break; }
+    }
+    $("banner").textContent = msg; $("banner").hidden = !msg;
+
+    // Tabs und Inhalte
+    var hasMenu = C.menu && ((C.menu.categories && C.menu.categories.length) || C.menu.link);
+    var hasEv = C.events && C.events.length;
+    var panels = [], tabsEl = $("tabs"), panelsEl = $("panels"); tabsEl.innerHTML = ""; panelsEl.innerHTML = "";
+    function addPanel(id, label, node) { panels.push({ id: id, label: label, node: node }); }
+
+    if (hasMenu) {
+      var m = el("section", "panel");
+      (C.menu.categories || []).forEach(function (cat) {
+        var c = el("div", "cat"); c.appendChild(el("h2", null, L(cat.title)));
+        cat.items.forEach(function (it) {
+          var row = el("div", "item"), left = el("div"); left.appendChild(el("div", "n", L(it[0])));
+          if (L(it[1])) left.appendChild(el("div", "d", L(it[1])));
+          row.appendChild(left); row.appendChild(el("div", "price", it[2] + " €")); c.appendChild(row);
+        });
+        m.appendChild(c);
+      });
+      if (isHttps(C.menu.link)) { var a = el("a", "btn", L(C.menu.linkLabel) || t("fullMenu")); a.href = C.menu.link; a.target = "_blank"; a.rel = "noopener"; m.appendChild(a); }
+      if (isHttps(C.menu.link2)) { var a2 = el("a", "btn", L(C.menu.link2Label) || t("fullMenu")); a2.href = C.menu.link2; a2.target = "_blank"; a2.rel = "noopener"; m.appendChild(a2); }
+      if (L(C.menu.note)) m.appendChild(el("p", "note", L(C.menu.note)));
+      addPanel("menu", t("tabMenu"), m);
+    }
+    if (hasEv) {
+      var e = el("section", "panel");
+      C.events.forEach(function (ev) {
+        var c = el("div", "ev"); c.appendChild(el("h2", null, L(ev.title)));
+        if (L(ev.when)) c.appendChild(el("div", "w", L(ev.when)));
+        if (L(ev.text)) c.appendChild(el("div", null, L(ev.text)));
+        if (L(ev.price)) c.appendChild(el("div", "p", L(ev.price)));
+        e.appendChild(c);
+      });
+      addPanel("events", t("tabEvents"), e);
+    }
+    (function () {
+      var s = el("section", "panel info");
+      var h = el("div"); h.appendChild(el("h2", null, t("hoursTitle")));
+      var tb = el("table", "hours");
+      [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
+        var tr = el("tr", d === n.day ? "today" : ""), rs = ranges(d);
+        tr.appendChild(el("td", null, dayName(d)));
+        tr.appendChild(el("td", null, rs ? rs.map(function (r) { return t("range", { a: r[0], b: r[1] }); }).join(", ") : t("restDay")));
+        tb.appendChild(tr);
+      });
+      h.appendChild(tb); s.appendChild(h);
+      cls.filter(function (c) { return c.to >= n.date; }).forEach(function (c) {
+        var nt = L(c.note), base = c.to !== c.from ? t("closedFromTo", { a: fmt(c.from), b: fmt(c.to) }) : t("closedOn", { a: fmt(c.from) });
+        s.appendChild(el("p", "note", base + (nt ? ": " + nt : "")));
+      });
+      var a = el("div"); a.appendChild(el("h2", null, t("contactTitle")));
+      if (C.address) a.appendChild(el("p", null, C.address));
+      if (C.phone) { var pp = el("p", null, t("phone") + ": "), bd = document.createElement("bdi"); bd.textContent = C.phone; pp.appendChild(bd); a.appendChild(pp); }
+      if (isHttps(C.website)) { var p = el("p"), l = el("a", "link", C.website.replace(/^https:\/\//, "")); l.href = C.website; l.target = "_blank"; l.rel = "noopener"; l.dir = "ltr"; p.appendChild(l); a.appendChild(p); }
+      s.appendChild(a);
+      addPanel("info", t("tabInfo"), s);
+    })();
+
+    function show(id) { tabId = id; panels.forEach(function (p) { p.node.hidden = p.id !== id; p.tab.setAttribute("aria-selected", String(p.id === id)); }); }
+    panels.forEach(function (p) {
+      var b = el("button", "tab", p.label); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", "false");
+      b.addEventListener("click", function () { show(p.id); }); p.tab = b; tabsEl.appendChild(b); panelsEl.appendChild(p.node);
+    });
+    var keep = panels.filter(function (p) { return p.id === tabId; }).length ? tabId : panels[0].id; show(keep);
+
+    // Schnellzugriff
+    var act = $("actions"); act.innerHTML = "";
+    function addAct(label, sub, opts) {
+      var node = opts.href ? el("a", "act" + (opts.primary ? " primary" : "")) : el("button", "act" + (opts.primary ? " primary" : ""));
+      if (opts.href) { node.href = opts.href; if (/^https:/.test(opts.href)) { node.target = "_blank"; node.rel = "noopener"; } } else node.type = "button";
+      node.appendChild(el("b", null, label)); var sp = el("span"); if (opts.bidi) { var bd2 = document.createElement("bdi"); bd2.textContent = sub; sp.appendChild(bd2); } else sp.textContent = sub; node.appendChild(sp);
+      if (opts.click) node.addEventListener("click", opts.click);
+      act.appendChild(node);
+    }
+    if (hasMenu) addAct(t("aMenu"), t("aMenuSub"), { primary: true, click: function () { show("menu"); $("tabs").scrollIntoView({ block: "start" }); } });
+    if (isHttps(C.reviewUrl)) addAct(t("aReview"), t("aReviewSub"), { href: C.reviewUrl });
+    else if (C.demo) addAct(t("aReview"), t("aReviewSub"), { click: function () { say(t("demoReview")); } });
+    if (C.phone) addAct(t("aCall"), L(C.phoneSub) || C.phone, { bidi: !L(C.phoneSub), href: "tel:" + C.phone.replace(/[^\d+]/g, "") });
+    if (C.whatsapp) addAct(t("aWa"), t("aWaSub"), { href: "https://wa.me/" + C.whatsapp.replace(/\D/g, "") });
+    if (C.address) addAct(t("aRoute"), t("aRouteSub"), { href: "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(C.address) });
+  }
+
+  lang = choose();
+  render();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndigoTap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky-free single column of bands. Hero pairs copy with one animated scene (phone taps card, menu opens), then trust strip, steps, services, live mini demo, pilot offer, contact. Indigo ground with one amber accent used for the tap and the buttons. */
+:root {
+  --bg: #f5f6fb; --surface: #ffffff; --fg: #14163a; --muted: #565b7d; --line: #dadef0;
+  --brand: #262c85; --brand-fg: #ffffff; --amber: #f2b124; --amber-fg: #241a00; --soft: #e8ebfa;
+  --stage: #1b1f5e; --stage-2: #2a3090; --ok: #1f7a4d;
+  --scr: #ffffff; --scr-fg: #14163a; --scr-muted: #565b7d; --scr-line: #e3e6f5;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0f2b; --surface: #161a46; --fg: #eceefd; --muted: #a4a9d4; --line: #2b3070;
+    --brand: #a9b1ff; --brand-fg: #0d0f2b; --amber: #f5bf45; --soft: #131738;
+    --stage: #1f2470; --stage-2: #2f36a8; --ok: #5fcf97; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0f2b; --surface: #161a46; --fg: #eceefd; --muted: #a4a9d4; --line: #2b3070;
+  --brand: #a9b1ff; --brand-fg: #0d0f2b; --amber: #f5bf45; --soft: #131738;
+  --stage: #1f2470; --stage-2: #2f36a8; --ok: #5fcf97; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.in { max-width: 1060px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.02em; font-weight: 800; }
+h1 { font-size: clamp(38px, 6.4vw, 64px); }
+h2 { font-size: clamp(28px, 4.2vw, 40px); }
+h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+p { margin: 0; }
+.eyebrow { font-size: 13px; letter-spacing: 0.09em; text-transform: uppercase; font-weight: 600; color: var(--brand); }
+.lead { font-size: 19px; color: var(--muted); max-width: 50ch; }
+.mark { background: linear-gradient(transparent 60%, var(--amber) 60% 92%, transparent 92%); padding-inline: 2px; }
+nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 18px; flex-wrap: wrap; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: -0.02em; }
+.logo svg { width: 28px; height: 28px; color: var(--brand); }
+.logo .arc { opacity: .25; }
+.logo b { color: var(--brand); font-weight: 800; }
+.btn { display: inline-block; text-decoration: none; font-weight: 600; font-size: 16px; padding: 13px 22px; border-radius: 12px; border: 2px solid var(--amber); background: var(--amber); color: var(--amber-fg); }
+.btn.ghost { background: none; color: var(--fg); border-color: var(--line); }
+.btn:focus-visible, .tab:focus-visible, a:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+.hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 40px; align-items: center; padding-block: 28px 48px; }
+.hero-copy { display: flex; flex-direction: column; gap: 22px; min-width: 0; align-items: flex-start; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* animated tap scene */
+.stage { position: relative; background: radial-gradient(120% 90% at 50% 100%, var(--stage-2), var(--stage) 70%); border-radius: 28px; min-height: 460px; display: flex; align-items: center; justify-content: center; overflow: hidden; min-width: 0; }
+.scene { position: relative; width: 340px; height: 420px; flex: none; }
+.nfc-card { position: absolute; left: 40px; top: 230px; width: 260px; height: 164px; border-radius: 16px; transform: rotate(-6deg); background: linear-gradient(135deg, #3a42c4, #1b1f5e); border: 1px solid rgba(255,255,255,.22); color: #fff; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 24px 40px rgba(0,0,0,.35); }
+.nfc-card .b { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
+.nfc-card .s { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.ring { position: absolute; left: 130px; top: 272px; width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--amber); opacity: 0; transform: scale(2.2); }
+.ring.r1 { opacity: .5; } .ring.r2 { transform: scale(3); opacity: .3; } .ring.r3 { display: none; }
+.phone { position: absolute; left: 104px; top: 80px; width: 132px; height: 250px; border-radius: 26px; background: #0a0c24; border: 4px solid #0a0c24; box-shadow: 0 0 0 2px rgba(255,255,255,.18), 0 28px 40px rgba(0,0,0,.45); }
+.screen { position: absolute; inset: 0; border-radius: 22px; background: var(--scr); color: var(--scr-fg); overflow: hidden; display: flex; flex-direction: column; }
+.notch { position: absolute; left: 50%; top: 6px; width: 40px; height: 7px; margin-left: -20px; border-radius: 4px; background: #0a0c24; z-index: 2; }
+.idle { position: absolute; inset: 0; display: grid; place-items: center; color: var(--brand); }
+.idle svg { width: 38px; height: 38px; }
+.ui { position: absolute; inset: 0; padding: 26px 10px 10px; display: flex; flex-direction: column; gap: 6px; background: var(--scr); }
+.ui b { font-family: var(--font-display); font-size: 13px; white-space: nowrap; }
+.ui .p { background: var(--soft); border-radius: 7px; padding: 4px 7px; font-size: 10px; font-weight: 600; color: #14163a; }
+.ui .r { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; font-size: 10px; border-top: 1px solid var(--scr-line); padding-top: 5px; font-variant-numeric: tabular-nums; color: var(--scr-fg); }
+.ui .r span:last-child { font-weight: 600; }
+.toast { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); white-space: nowrap; background: #fff; color: #14163a; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; display: inline-flex; gap: 8px; align-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+.toast i { width: 18px; height: 18px; border-radius: 50%; background: var(--ok); color: #fff; font-style: normal; display: grid; place-items: center; font-size: 11px; }
+@media (prefers-reduced-motion: no-preference) {
+  .phone { animation: phone 6s ease-in-out infinite; }
+  .ring { animation: ring 6s ease-out infinite; opacity: 0; }
+  .ring.r2 { animation-delay: .35s; } .ring.r3 { display: block; animation-delay: .7s; }
+  .ui { animation: ui 6s ease-in-out infinite; }
+  .toast { animation: toast 6s ease-in-out infinite; }
+  .logo .arc { animation: arc 2.4s ease-in-out infinite; }
+  .logo .a2 { animation-delay: .25s; } .logo .a3 { animation-delay: .5s; }
+}
+@keyframes phone { 0%, 8% { transform: translateY(-72px) rotate(12deg); } 30%, 78% { transform: translateY(0) rotate(0); } 92%, 100% { transform: translateY(-72px) rotate(12deg); } }
+@keyframes ring { 0%, 30% { opacity: 0; transform: scale(.4); } 32% { opacity: .9; transform: scale(.4); } 58% { opacity: 0; transform: scale(3.4); } 100% { opacity: 0; transform: scale(3.4); } }
+@keyframes ui { 0%, 36% { opacity: 0; } 46%, 78% { opacity: 1; } 90%, 100% { opacity: 0; } }
+@keyframes toast { 0%, 44% { opacity: 0; transform: translate(-50%, 8px); } 52%, 80% { opacity: 1; transform: translate(-50%, 0); } 90%, 100% { opacity: 0; transform: translate(-50%, 8px); } }
+@keyframes arc { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+
+.strip { display: flex; flex-wrap: wrap; gap: 12px 32px; padding-block: 8px 48px; }
+.strip span { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+.strip svg { width: 20px; height: 20px; color: var(--ok); flex: none; }
+
+section.band { background: var(--soft); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+section { padding-block: 64px; }
+.head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; max-width: 40ch; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 28px; list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.steps li { display: flex; flex-direction: column; gap: 10px; min-width: 0; background: var(--surface); border-radius: 18px; padding: 24px; }
+.steps li::before { counter-increment: s; content: counter(s); font-family: var(--font-display); font-weight: 800; font-size: 20px; width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: var(--brand-fg); display: grid; place-items: center; }
+.steps p, .svc p { color: var(--muted); }
+.svc-list { display: flex; flex-direction: column; }
+.svc { display: grid; grid-template-columns: 52px minmax(0, 250px) minmax(0, 1fr); gap: 8px 24px; padding-block: 26px; border-top: 1px solid var(--line); align-items: start; }
+.svc:last-child { border-bottom: 1px solid var(--line); }
+.svc svg { width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: var(--soft); color: var(--brand); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 700px) { .svc { grid-template-columns: 52px minmax(0, 1fr); } .svc p { grid-column: 1 / -1; } }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 18px; font-size: 15px; font-weight: 500; }
+
+.demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 44px; align-items: center; }
+.demo-copy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.phone2 { max-width: 340px; width: 100%; margin: 0 auto; background: var(--surface); border: 8px solid #0a0c24; border-radius: 36px; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 14px; min-height: 490px; box-shadow: 0 24px 50px rgba(20, 22, 58, .18); }
+.phone2 .name { font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: -0.02em; }
+.phone2 .st { font-size: 13px; color: var(--muted); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { appearance: none; background: none; border: 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); padding: 8px 9px; white-space: nowrap; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--amber); }
+.panel { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.panel[hidden] { display: none; }
+.line { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.line:first-child { border-top: 0; }
+.stars { font-size: 28px; letter-spacing: 4px; color: var(--amber); }
+.fake-btn { margin-top: 10px; background: var(--brand); color: var(--brand-fg); text-align: center; padding: 12px; border-radius: 12px; font-weight: 600; }
+.ex { font-size: 12px; color: var(--muted); text-align: center; }
+
+.pilot { background: var(--stage); color: #fff; border-radius: 28px; padding: clamp(28px, 6vw, 56px); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; align-items: center; }
+.pilot h2 { color: #fff; }
+.pilot ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.pilot > div { min-width: 0; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-top: 40px; }
+.rules p { color: var(--muted); font-size: 15px; }
+.rules strong { color: var(--fg); display: block; margin-bottom: 4px; font-family: var(--font-display); font-size: 18px; }
+.contact { display: flex; flex-direction: column; gap: 8px; }
+.contact .big { font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.contact .ph { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--brand); }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; margin-top: 40px; }
+.side { margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.side figcaption { color: var(--muted); font-size: 15px; max-width: 36ch; }
+.face { aspect-ratio: 1.586; width: 100%; max-width: 300px; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; background: linear-gradient(135deg, #3a42c4, #1b1f5e); box-shadow: 0 16px 30px rgba(20, 22, 58, .2); }
+.face .s { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.face .b { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
+.face svg { width: 34px; height: 34px; }
+.face.back { background: #ffffff; align-items: center; justify-content: center; border: 1px solid var(--line); }
+.face.back svg { width: 118px; height: 118px; }
+.fake-btn.alt { background: none; color: var(--fg); border: 1px solid var(--line); }
+.hint { font-size: 14px; color: var(--muted); max-width: 52ch; }
+.navlinks { display: flex; align-items: center; gap: 22px; }
+.navlinks a:not(.btn) { color: var(--fg); text-decoration: none; font-weight: 500; font-size: 15px; }
+.navlinks a:not(.btn):hover { color: var(--brand); }
+@media (max-width: 640px) { .navlinks a:not(.btn) { display: none; } }
+.uc { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.uc article { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.uc ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; color: var(--muted); font-size: 15px; }
+.uc li::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); margin-right: 10px; }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 32px; }
+.cmp > div { border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cmp ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; }
+.cmp .no { background: var(--soft); }
+.cmp .no ul { color: var(--muted); }
+.cmp .yes { background: var(--stage); color: #fff; }
+.cmp .yes h3 { color: #fff; }
+.faq details { border-top: 1px solid var(--line); padding-block: 18px; }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--brand); font-size: 26px; line-height: 1; flex: none; }
+.faq details[open] summary::after { content: "\2013"; }
+.faq summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
+.faq details p { color: var(--muted); margin-top: 10px; max-width: 62ch; }
+footer { border-top: 1px solid var(--line); padding-block: 24px 40px; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="in">
+  <nav>
+    <div class="logo">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path class="arc a1" d="M9 11c4 3.6 4 6.4 0 10"/><path class="arc a2" d="M15 7c6.4 5.6 6.4 12.4 0 18"/><path class="arc a3" d="M21 3c8.8 8 8.8 18 0 26"/></svg>
+      <span>Indigo<b>Tap</b></span>
+    </div>
+    <div class="navlinks"><a href="#beispiel">Beispiel</a><a href="#fragen">Fragen</a><a class="btn ghost" href="#kontakt">Kontakt</a></div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Für lokale Betriebe</p>
+      <h1><span class="mark">Ein Tipp</span> aufs Handy. Und Ihre Gäste finden alles.</h1>
+      <p class="lead">Speisekarte, Öffnungszeiten und Google-Bewertung auf einer Karte am Tisch oder an der Kasse. Ihre Gäste halten das Handy daran, und die richtige Seite öffnet sich. Ohne App, ohne Suchen.</p>
+      <div class="cta">
+        <a class="btn" href="#kontakt">Kostenlos 2 Wochen testen</a>
+        <a class="btn ghost" href="#beispiel">Beispiel ansehen</a>
+      </div>
+    </div>
+    <div class="stage" role="img" aria-label="Ein Handy wird an die IndigoTap-Karte gehalten und die Speisekarte öffnet sich">
+      <div class="scene">
+        <div class="toast"><i>✓</i>Speisekarte geöffnet</div>
+        <div class="nfc-card"><div class="s">Handy hier antippen</div><div class="b">IndigoTap</div></div>
+        <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+        <div class="phone">
+          <div class="screen">
+            <span class="notch"></span>
+            <div class="idle"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 11c4 3.6 4 6.4 0 10"/><path d="M15 7c6.4 5.6 6.4 12.4 0 18"/><path d="M21 3c8.8 8 8.8 18 0 26"/></svg></div>
+            <div class="ui">
+              <b>Café Moorblick</b>
+              <div class="p">Jetzt geöffnet</div>
+              <div class="r"><span>Cappuccino</span><span>3,60 €</span></div>
+              <div class="r"><span>Apfelkuchen</span><span>4,20 €</span></div>
+              <div class="r"><span>Kuchen</span><span>3,20 €</span></div>
+              <div class="r"><span>Frühstück</span><span>9,90 €</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="strip">
+    <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>Ohne App und ohne Anmeldung</span>
+    <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>Keine Gästedaten gespeichert</span>
+    <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>Persönlich und lokal</span>
+  </div>
+</div>
+
+<section class="band">
+  <div class="in">
+    <div class="head">
+      <p class="eyebrow">So funktioniert es</p>
+      <h2>Drei Schritte, und Sie müssen sich um nichts kümmern</h2>
+    </div>
+    <ol class="steps">
+      <li><h3>Gast hält das Handy an die Karte</h3><p>Moderne Handys lesen die Karte sofort. Auf der Karte ist zusätzlich ein QR-Code für ältere Geräte aufgedruckt.</p></li>
+      <li><h3>Ihre Seite öffnet sich</h3><p>Speisekarte mit Preisen, Öffnungszeiten, Telefonnummer oder das Bewertungsformular. Schnell und gut lesbar auf dem Handy.</p></li>
+      <li><h3>Sie ändern, was Sie wollen</h3><p>Neue Preise, Saisonkarte, Urlaub: Ich passe die Seite an. Die Karte bleibt dieselbe, Sie müssen nichts neu drucken.</p></li>
+    </ol>
+    <div class="sides">
+      <figure class="side">
+        <div class="face"><span class="s">Vorderseite</span><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 11c4 3.6 4 6.4 0 10"/><path d="M15 7c6.4 5.6 6.4 12.4 0 18"/><path d="M21 3c8.8 8 8.8 18 0 26"/></svg><span class="b">IndigoTap</span></div>
+        <figcaption>Handy antippen. Bei den meisten neueren Handys öffnet sich die Seite sofort.</figcaption>
+      </figure>
+      <figure class="side">
+        <div class="face back"><svg id="qr" viewBox="0 0 25 25" role="img" aria-label="Beispiel eines QR-Codes"></svg></div>
+        <figcaption>Rückseite mit QR-Code für Handys ohne NFC. Beispielbild, der Code ist nicht echt.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="in">
+  <section>
+    <div class="head">
+      <p class="eyebrow">Was ich anbiete</p>
+      <h2>Vier Dinge, die Gäste wirklich brauchen</h2>
+      <p class="lead">Das Ziel: Gäste finden Sie schneller, bewerten Sie öfter und kommen leichter wieder.</p>
+    </div>
+    <div class="svc-list">
+      <div class="svc">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        <h3>Digitale Speisekarte</h3>
+        <p>Gäste tippen und sehen Ihre aktuelle Karte mit Preisen. Keine zerknitterten Karten, keine PDF-Dateien zum Vergrößern. Änderungen sind am selben Tag online.</p>
+      </div>
+      <div class="svc">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+        <h3>Google-Bewertung</h3>
+        <p>Ein Tipp öffnet direkt das Bewertungsformular Ihres Betriebs. Mehr Bewertungen helfen Ihnen, in Google Maps besser gefunden zu werden.</p>
+      </div>
+      <div class="svc">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+        <h3>Digitales Firmenprofil</h3>
+        <p>Öffnungszeiten, Adresse, Telefon, Website und besondere Tage wie Ruhetag oder Betriebsurlaub an einem Ort, immer aktuell.</p>
+      </div>
+      <div class="svc">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 10h8"/></svg>
+        <h3>Direkter Kontakt</h3>
+        <p>Gäste rufen an, schreiben per WhatsApp, buchen einen Termin oder fragen ein Angebot an. Ein Tipp genügt. Ideal für Friseure, Handwerker, Werkstätten und Ferienwohnungen.</p>
+      </div>
+    </div>
+    <div class="chips" aria-label="Für wen">
+      <span class="chip">Cafés</span><span class="chip">Gasthöfe</span><span class="chip">Imbisse</span><span class="chip">Hofläden</span><span class="chip">Bäckereien</span><span class="chip">Ferienwohnungen</span><span class="chip">Handwerker</span><span class="chip">Friseure</span>
+    </div>
+  </section>
+</div>
+
+<div class="in">
+  <section>
+    <div class="head">
+      <p class="eyebrow">Für jeden Betrieb etwas</p>
+      <h2>Was auf Ihrer Seite stehen kann</h2>
+      <p class="lead">Jede Seite ist anders. Das sind Beispiele, was Ihre Gäste nach dem Tippen finden könnten.</p>
+    </div>
+    <div class="uc">
+      <article><h3>Café und Gasthof</h3><ul><li>Speisekarte mit Preisen</li><li>Saisonkarte, z. B. Spargel oder Wild</li><li>Google-Bewertung</li><li>Reservieren per Anruf</li></ul></article>
+      <article><h3>Hofladen</h3><ul><li>Öffnungszeiten und Ruhetage</li><li>Angebote der Saison</li><li>Route zum Hof</li></ul></article>
+      <article><h3>Friseur</h3><ul><li>Preisliste</li><li>Termin per Anruf oder WhatsApp</li><li>Google-Bewertung</li></ul></article>
+      <article><h3>Handwerker</h3><ul><li>Angebot anfragen</li><li>Kontakt speichern</li><li>Einsatzgebiet und Leistungen</li></ul></article>
+      <article><h3>Ferienwohnung</h3><ul><li>Infos für Gäste vor Ort</li><li>Tipps in der Umgebung</li><li>Direkter Kontakt zur Vermieterin oder zum Vermieter</li></ul></article>
+    </div>
+    <div class="cmp">
+      <div class="no"><h3>Heute oft so</h3><ul><li>Gast sucht Karte und Zeiten bei Google</li><li>PDF-Karte, die man vergrößern muss</li><li>Bewertungslink ist schwer zu finden</li><li>Neue Preise bedeuten neu drucken</li></ul></div>
+      <div class="yes"><h3>Mit IndigoTap</h3><ul><li>Ein Tipp, und die richtige Seite ist offen</li><li>Gut lesbar auf dem Handy</li><li>Bewertung in einem Schritt</li><li>Änderungen online, die Karte bleibt gleich</li></ul></div>
+    </div>
+  </section>
+</div>
+
+<section class="band" id="beispiel">
+  <div class="in">
+    <div class="demo">
+      <div class="demo-copy">
+        <p class="eyebrow">Beispiel zum Ausprobieren</p>
+        <h2>So sieht es für Ihre Gäste aus</h2>
+        <p class="lead">Tippen Sie rechts auf die vier Bereiche. Das Café und alle Angaben sind frei erfunden. Für Ihren Betrieb nehme ich Ihren Namen, Ihre Preise und Ihre Farben.</p>
+      </div>
+      <div>
+        <div class="phone2">
+          <div><div class="name">Café Moorblick</div><div class="st" id="st">Öffnungszeiten werden geprüft</div></div>
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" id="t-menu" aria-selected="true" aria-controls="p-menu">Karte</button>
+            <button class="tab" role="tab" id="t-rev" aria-selected="false" aria-controls="p-rev">Bewertung</button>
+            <button class="tab" role="tab" id="t-info" aria-selected="false" aria-controls="p-info">Infos</button>
+            <button class="tab" role="tab" id="t-kontakt" aria-selected="false" aria-controls="p-kontakt">Kontakt</button>
+          </div>
+          <div class="panel" id="p-menu" role="tabpanel" aria-labelledby="t-menu">
+            <div class="line"><span>Filterkaffee</span><b>2,90 €</b></div>
+            <div class="line"><span>Cappuccino</span><b>3,60 €</b></div>
+            <div class="line"><span>Moorblick-Frühstück</span><b>9,90 €</b></div>
+            <div class="line"><span>Apfelkuchen mit Sahne</span><b>4,20 €</b></div>
+            <div class="line"><span>Kartoffelsuppe</span><b>6,80 €</b></div>
+          </div>
+          <div class="panel" id="p-rev" role="tabpanel" aria-labelledby="t-rev" hidden>
+            <p>Hat es Ihnen geschmeckt?</p>
+            <div class="stars" aria-hidden="true">★★★★★</div>
+            <div class="fake-btn">Bei Google bewerten</div>
+            <p class="ex">Öffnet das echte Bewertungsformular des Betriebs.</p>
+          </div>
+          <div class="panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden>
+            <div class="line"><span>Di bis Sa</span><b>9:00 bis 18:00</b></div>
+            <div class="line"><span>So</span><b>9:00 bis 19:00</b></div>
+            <div class="line"><span>Mo</span><b>Ruhetag</b></div>
+            <div class="line"><span>Adresse</span><b>Beispielstraße 1</b></div>
+            <div class="fake-btn">Anrufen</div>
+          </div>
+          <div class="panel" id="p-kontakt" role="tabpanel" aria-labelledby="t-kontakt" hidden>
+            <div class="fake-btn">Anrufen</div>
+            <div class="fake-btn alt">Per WhatsApp schreiben</div>
+            <div class="fake-btn alt">Termin oder Angebot anfragen</div>
+            <div class="fake-btn alt">Kontakt speichern</div>
+            <p class="ex">Je nach Betrieb: Termin buchen, Angebot anfragen oder Kontakt speichern.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="in">
+  <section>
+    <div class="pilot">
+      <div>
+        <h2>Erst testen, dann entscheiden</h2>
+        <p>Ich richte eine Karte für Ihren Betrieb ein. Sie probieren sie zwei Wochen aus. Danach sagen Sie mir ehrlich, ob Ihre Gäste sie nutzen.</p>
+      </div>
+      <div>
+        <ul>
+          <li>Eine Karte mit Ihrer Speisekarte oder Ihren Infos</li>
+          <li>Direkter Link zu Ihrer Google-Bewertung</li>
+          <li>Anpassungen während der Testzeit inklusive</li>
+        </ul>
+        <a class="btn" href="#kontakt">Test anfragen</a>
+      </div>
+    </div>
+
+    <div class="rules">
+      <div><strong>Faire Bewertungen</strong><p>Es gibt keine Belohnungen für Bewertungen. Gäste kommen auf das normale Google-Formular, so wie Google es verlangt.</p></div>
+      <div><strong>Keine Gästedaten</strong><p>Die Seiten sind einfach aufgebaut. Es werden keine Namen oder Adressen von Gästen gesammelt.</p></div>
+      <div><strong>Aus der Nachbarschaft</strong><p>Ich bin zuerst in Tarmstedt und der Region unterwegs und komme gern persönlich vorbei. Weitere Orte folgen.</p></div>
+    </div>
+  </section>
+
+  <section id="fragen" class="faq">
+    <div class="head">
+      <p class="eyebrow">Häufige Fragen</p>
+      <h2>Gut zu wissen</h2>
+    </div>
+    <details><summary>Brauchen meine Gäste eine App?</summary><p>Nein. Die meisten neueren iPhones und Android-Handys lesen die Karte direkt. Für ältere Handys gibt es den QR-Code auf der Karte.</p></details>
+    <details><summary>Was passiert, wenn sich meine Preise ändern?</summary><p>Sie sagen mir Bescheid, und ich passe die Seite an. Die Karte am Tisch bleibt dieselbe, Sie müssen nichts neu drucken.</p></details>
+    <details><summary>Was kostet das?</summary><p>Der Test von zwei Wochen ist kostenlos. Wenn Sie danach weitermachen möchten, nenne ich Ihnen vorher einen festen Preis, ohne versteckte Kosten.</p></details>
+    <details><summary>Darf ich Gäste für eine Bewertung belohnen?</summary><p>Nein, das erlaubt Google nicht. Die Karte führt Gäste einfach zum normalen Bewertungsformular, ohne Auswahl und ohne Gegenleistung.</p></details>
+    <details><summary>Werden Daten von meinen Gästen gespeichert?</summary><p>Nein. Die Seiten zeigen nur Ihre Informationen. Es gibt keine Anmeldung und keine Formulare, in die Gäste persönliche Daten eintragen müssen.</p></details>
+    <details><summary>Wie fängt es an?</summary><p>Nach einem kurzen Gespräch bekommen Sie von mir einen Entwurf Ihrer Seite. Erst wenn Sie damit zufrieden sind, wird die Karte eingerichtet.</p></details>
+  </section>
+
+  <section id="kontakt" style="padding-top:8px">
+    <div class="head">
+      <p class="eyebrow">Kontakt</p>
+      <h2>Sprechen wir kurz darüber</h2>
+    </div>
+    <div class="contact">
+      <p class="lead" style="margin-bottom:12px">Schreiben Sie mir kurz, was für ein Betrieb Sie haben und was Ihre Gäste am häufigsten brauchen: Speisekarte, Termin, Anruf oder Angebot. Ich melde mich mit einem Vorschlag.</p>
+      <div class="big">Fred Karangwa</div>
+      <p>Tarmstedt, Niedersachsen</p>
+      <p class="ph" id="contact-lines"></p>
+      <div class="cta" style="margin-top:12px"><a class="btn" data-wa data-msg="Hallo Fred, ich interessiere mich für IndigoTap und möchte ein Angebot anfragen. Mein Betrieb: " target="_blank" rel="noopener" href="#kontakt">Angebot per WhatsApp anfragen</a></div>
+      <p class="hint">Der Button öffnet WhatsApp mit einer vorbereiteten Nachricht. Sie können sie vor dem Senden ändern.</p>
+    </div>
+  </section>
+
+  <footer>© 2026 IndigoTap</footer>
+</div>
+
+<script>
+var CONTACT = { phone: "+49 1521 4206664", email: "" }; // hier Telefon und E-Mail eintragen
+(function () {
+  var el = document.getElementById("contact-lines"), parts = [];
+  if (CONTACT.phone) parts.push("Telefon: " + CONTACT.phone);
+  if (CONTACT.email) parts.push("E-Mail: " + CONTACT.email);
+  el.textContent = parts.length ? parts.join("  ·  ") : "Sprechen Sie mich gern an, wenn Sie mich im Ort sehen.";
+})();
+(function () {
+  var d = (CONTACT.phone || "").replace(/\D/g, "");
+  Array.prototype.forEach.call(document.querySelectorAll("a[data-wa]"), function (a) {
+    if (!d) { a.hidden = true; return; }
+    a.href = "https://wa.me/" + d + "?text=" + encodeURIComponent(a.getAttribute("data-msg") || "");
+  });
+})();
+(function () {
+  var s = document.getElementById("qr"), ns = "http://www.w3.org/2000/svg", n = 25, seed = 7;
+  function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+    var corner = (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8), v;
+    if (corner) {
+      var lx = x - (x < 8 ? 0 : n - 7), ly = y - (y < 8 ? 0 : n - 7);
+      v = !(lx < 0 || lx > 6 || ly < 0 || ly > 6) && (lx === 0 || lx === 6 || ly === 0 || ly === 6 || (lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4));
+    } else { v = rnd() > 0.5; }
+    if (v) { var r = document.createElementNS(ns, "rect"); r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", 1.02); r.setAttribute("height", 1.02); r.setAttribute("fill", "#14163a"); s.appendChild(r); }
+  }
+})();
+var ids = ["menu", "rev", "info", "kontakt"];
+ids.forEach(function (k) {
+  document.getElementById("t-" + k).addEventListener("click", function () {
+    ids.forEach(function (j) {
+      document.getElementById("p-" + j).hidden = (j !== k);
+      document.getElementById("t-" + j).setAttribute("aria-selected", String(j === k));
+    });
+  });
+});
+(function () {
+  var H = { 0: [9, 19], 1: null, 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: [9, 18], 6: [9, 19] }, d, m;
+  try {
+    var o = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", weekday: "short", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+    d = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[o.weekday]; m = (parseInt(o.hour, 10) % 24) * 60 + parseInt(o.minute, 10);
+  } catch (e) { var n = new Date(); d = n.getDay(); m = n.getHours() * 60 + n.getMinutes(); }
+  var h = H[d], el = document.getElementById("st");
+  el.textContent = (h && m >= h[0] * 60 && m < h[1] * 60) ? "Jetzt geöffnet, bis " + h[1] + ":00 Uhr" : "Gerade geschlossen";
+})();
+</script>
+
+</body>
+</html>
