@@ -8,24 +8,13 @@
 <style>
 /* Layout: sticky-free single column of bands. Hero pairs copy with one animated scene (phone taps card, menu opens), then trust strip, steps, services, live mini demo, pilot offer, contact. Indigo ground with one amber accent used for the tap and the buttons. */
 :root {
+  color-scheme: light;
   --bg: #f5f6fb; --surface: #ffffff; --fg: #14163a; --muted: #565b7d; --line: #dadef0;
   --brand: #262c85; --brand-fg: #ffffff; --amber: #f2b124; --amber-fg: #241a00; --soft: #e8ebfa;
   --stage: #1b1f5e; --stage-2: #2a3090; --ok: #1f7a4d;
   --scr: #ffffff; --scr-fg: #14163a; --scr-muted: #565b7d; --scr-line: #e3e6f5;
   --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d0f2b; --surface: #161a46; --fg: #eceefd; --muted: #a4a9d4; --line: #2b3070;
-    --brand: #a9b1ff; --brand-fg: #0d0f2b; --amber: #f5bf45; --soft: #131738;
-    --stage: #1f2470; --stage-2: #2f36a8; --ok: #5fcf97; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0d0f2b; --surface: #161a46; --fg: #eceefd; --muted: #a4a9d4; --line: #2b3070;
-  --brand: #a9b1ff; --brand-fg: #0d0f2b; --amber: #f5bf45; --soft: #131738;
-  --stage: #1f2470; --stage-2: #2f36a8; --ok: #5fcf97; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6;

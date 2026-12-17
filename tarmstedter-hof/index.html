@@ -1,27 +1,18 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IndigoTap Seitenvorlage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout: one phone-width column. Language switch, header with live open/closed status, quick action buttons, tabs for Karte / Aktuell / Infos. Everything is rendered from the CLIENT block in the chosen language; accent colour comes from CLIENT.accent. Arabic switches the page to right-to-left. */
 :root {
+  color-scheme: light;
   --bg: #f5f6fb; --surface: #ffffff; --fg: #14163a; --muted: #565b7d; --line: #dadef0;
-  --accent: #262c85; --accent-fg: #ffffff; --soft: #e8ebfa; --ok: #1f7a4d; --warn: #a63d3d; --note: #fff4d6; --note-fg: #4a3500;
+  --accent: #262c85; --accent-fg: #ffffff; --soft: #e8ebfa; --ok: #1f7a4d; --warn: #7a7f9c; --note: #fff4d6; --note-fg: #4a3500;
+  --accent-deep: #1b1f66; --accent-soft: var(--soft);
+  --accent-deep: color-mix(in srgb, var(--accent) 70%, #000);
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --shadow: 0 1px 2px rgba(20,22,58,.06), 0 8px 20px rgba(20,22,58,.07);
   --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d0f2b; --surface: #161a46; --fg: #eceefd; --muted: #a4a9d4; --line: #2b3070; --soft: #131738;
-    --ok: #5fcf97; --warn: #ef8a8a; --note: #3a2f0d; --note-fg: #f3deaa; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0d0f2b; --surface: #161a46; --fg: #eceefd; --muted: #a4a9d4; --line: #2b3070; --soft: #131738;
-  --ok: #5fcf97; --warn: #ef8a8a; --note: #3a2f0d; --note-fg: #f3deaa; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
@@ -73,9 +64,78 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px); text-align: center; z-index: 20; }
 .toast[hidden] { display: none; }
 .credit { font-size: 12px; color: var(--muted); text-align: center; }
+
+/* ---- Design v2: hero header, icon cards, pill tabs, card panels ---- */
+body { background: radial-gradient(120% 55% at 50% -8%, var(--accent-soft), var(--bg) 72%) no-repeat, var(--bg); min-height: 100vh; }
+.app { gap: 16px; }
+header { position: relative; overflow: hidden; border-radius: 24px; padding: 28px 22px 22px; color: var(--accent-fg); background: linear-gradient(150deg, var(--accent), var(--accent-deep)); box-shadow: var(--shadow); }
+header::before, header::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.09); pointer-events: none; }
+header::before { width: 190px; height: 190px; inset-inline-end: -60px; top: -70px; }
+header::after { width: 110px; height: 110px; inset-inline-end: 56px; bottom: -62px; }
+header > * { position: relative; z-index: 1; }
+header h1 { font-size: 38px; }
+header .tag { color: inherit; opacity: .9; margin-top: 8px; }
+.status { background: rgba(255,255,255,.16); padding: 7px 14px; border-radius: 999px; margin-top: 18px; }
+.status .dot, .status.closed .dot { background: rgba(255,255,255,.6); }
+.status.open .dot { background: #7ce3a6; box-shadow: 0 0 0 4px rgba(124,227,166,.28); }
+.actions { gap: 12px; }
+.act { border-radius: 18px; padding: 14px 14px 15px; box-shadow: var(--shadow); transition: transform .12s ease; }
+.act:active { transform: scale(.98); }
+.act:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.act .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 10px; }
+.act .ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.act.primary { background: linear-gradient(150deg, var(--accent), var(--accent-deep)); }
+.act.primary .ic { background: rgba(255,255,255,.2); color: var(--accent-fg); }
+.tabs { border: 0; background: var(--accent-soft); padding: 4px; border-radius: 999px; gap: 4px; overflow: visible; }
+.tab { flex: 1; text-align: center; border: 0; border-radius: 999px; margin: 0; padding: 10px 12px; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 4px rgba(20,22,58,.16); }
+.panel { gap: 14px; }
+.cat, .ev, .panel.info > div { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow); }
+.cat { padding-bottom: 8px; }
+.cat h2, .ev h2, .panel.info h2 { color: var(--accent); }
+.cat h2 { font-size: 18px; margin-bottom: 6px; }
+.hours tr.today td { background: var(--accent-soft); }
+.hours tr.today td:first-child { padding-inline-start: 10px; border-start-start-radius: 10px; border-end-start-radius: 10px; }
+.hours tr.today td:last-child { padding-inline-end: 10px; border-start-end-radius: 10px; border-end-end-radius: 10px; }
+.btn { border-radius: 14px; padding: 13px 20px; box-shadow: var(--shadow); background: linear-gradient(150deg, var(--accent), var(--accent-deep)); }
+.link { text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+.credit { padding-top: 4px; }
+
+/* ---- Bedienung rufen ---- */
+.sheet { position: fixed; inset: 0; background: rgba(20,22,58,.45); display: grid; place-items: end center; z-index: 30; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.sheet .box { background: var(--surface); color: var(--fg); border-radius: 22px; padding: 20px; max-width: 420px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.3); display: grid; gap: 14px; }
+.sheet .q { margin: 0; font-weight: 700; font-size: 18px; }
+.sheet .tin { font: inherit; font-size: 22px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); text-align: center; width: 100%; }
+.sheet .row { display: flex; gap: 10px; }
+.sheet button { flex: 1; font: inherit; font-weight: 700; padding: 13px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.sheet button.yes { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+/* ---- Farbwelt des Betriebs: Hauptfarbe + zweite Farbe + warmer Hintergrund ---- */
+:root {
+  --bg: #fbf6ec; --fg: #1b2a2d; --muted: #59676a; --line: #e8dcc8; --note: #fdecc8; --note-fg: #4a3200;
+  --accent2: #c9803f;
+  --accent2-ink: color-mix(in srgb, var(--accent2) 72%, #000);
+  --accent2-soft: color-mix(in srgb, var(--accent2) 17%, var(--surface));
+  --shadow: 0 1px 2px color-mix(in srgb, var(--fg) 8%, transparent), 0 10px 24px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+body { background: radial-gradient(110% 50% at 50% -6%, var(--accent-soft), transparent 70%), radial-gradient(90% 40% at 100% 100%, var(--accent2-soft), transparent 70%), var(--bg); }
+header { background: linear-gradient(145deg, var(--accent) 0%, var(--accent-deep) 58%, color-mix(in srgb, var(--accent2) 60%, var(--accent-deep)) 135%); }
+header::before { background: color-mix(in srgb, var(--accent2) 45%, transparent); opacity: .55; }
+header::after { background: rgba(255,255,255,.12); }
+.act:nth-child(2) .ic, .act:nth-child(4) .ic { background: var(--accent2-soft); color: var(--accent2-ink); }
+.act:nth-child(5) .ic { background: var(--accent-soft); color: var(--accent); }
+.act:not(.primary) { border-color: color-mix(in srgb, var(--accent) 14%, var(--line)); }
+.tabs { background: color-mix(in srgb, var(--accent2) 14%, var(--surface)); }
+.tab[aria-selected="true"] { color: var(--accent-deep); }
+.cat { border-top: 5px solid var(--accent2); }
+.ev { border-inline-start: 5px solid var(--accent2); }
+.cat h2, .ev h2, .panel.info h2 { color: var(--accent-deep); }
+.price { color: var(--accent2-ink); }
+.hours tr.today td { background: var(--accent2-soft); }
+.link { text-decoration-color: var(--accent2); }
+.btn { background: linear-gradient(150deg, var(--accent), var(--accent-deep)); }
+.lang[aria-pressed="true"] { background: var(--accent); }
 </style>
-</head>
-<body>
 
 <!-- ============ HIER ANPASSEN: Daten des Betriebs ============ -->
 <!-- Texte können einfach "Text" sein (nur Deutsch) oder { de: "...", en: "...", tr: "...", ar: "..." }. Fehlt eine Sprache, wird Englisch, dann Deutsch gezeigt. -->
@@ -91,7 +151,7 @@ var CLIENT = {
     tr: "Kuzey Almanya mutfağı, biftek ve burger. Paket olarak da alabilirsiniz.",
     ar: "مطبخ شمال ألمانيا وستيك وبرغر. ويمكن الطلب للأخذ أيضًا."
   },
-  accent: "#6b1210",
+  accent: "#1f5f66",
   address: "Hauptstraße 16, 27412 Tarmstedt",
   phone: "+49 4283 8440",
   phoneSub: { de: "Reservieren oder zum Abholen bestellen", en: "Book a table or order takeaway", tr: "Rezervasyon veya paket sipariş", ar: "احجز طاولة أو اطلب للأخذ" },
@@ -149,12 +209,12 @@ var CLIENT = {
 
   // ---- Feste Texte der Seite in allen Sprachen ----
   var UI = {
-    de: { langLabel: "Sprache", openNow: "Jetzt geöffnet, bis {t} Uhr", opensToday: "Geschlossen, öffnet heute um {t} Uhr", opensTomorrow: "Geschlossen, öffnet morgen um {t} Uhr", opensOn: "Geschlossen, öffnet {d} um {t} Uhr", closed: "Geschlossen", closedUntil: "Geschlossen bis {d}", closedUntilNote: "Geschlossen bis {d} ({n})", bannerNow: "Betriebsurlaub bis {d}", bannerNowNote: "Betriebsurlaub bis {d}: {n}.", bannerSoon: "Ab {a} bis {b} geschlossen", bannerSoonNote: "Ab {a} bis {b} geschlossen: {n}.", closedFromTo: "Geschlossen {a} bis {b}", closedOn: "Geschlossen {a}", range: "{a} bis {b} Uhr", restDay: "Ruhetag", tabMenu: "Karte", tabEvents: "Aktuell", tabInfo: "Infos", hoursTitle: "Öffnungszeiten", contactTitle: "Kontakt", phone: "Telefon", fullMenu: "Komplette Speisekarte öffnen", aMenu: "Speisekarte", aMenuSub: "Gerichte und Preise", aReview: "Bewerten", aReviewSub: "Bei Google, in 20 Sekunden", aCall: "Anrufen", aWa: "WhatsApp", aWaSub: "Nachricht schreiben", aRoute: "Route", aRouteSub: "Zum Betrieb navigieren", demoReview: "Hier öffnet sich das Google-Bewertungsformular des Betriebs.", credit: "Seite von IndigoTap" },
-    en: { langLabel: "Language", openNow: "Open now, until {t}", opensToday: "Closed, opens today at {t}", opensTomorrow: "Closed, opens tomorrow at {t}", opensOn: "Closed, opens {d} at {t}", closed: "Closed", closedUntil: "Closed until {d}", closedUntilNote: "Closed until {d} ({n})", bannerNow: "Closed until {d}", bannerNowNote: "Closed until {d}: {n}.", bannerSoon: "Closed from {a} to {b}", bannerSoonNote: "Closed from {a} to {b}: {n}.", closedFromTo: "Closed {a} to {b}", closedOn: "Closed {a}", range: "{a} – {b}", restDay: "Closed", tabMenu: "Menu", tabEvents: "Current", tabInfo: "Info", hoursTitle: "Opening hours", contactTitle: "Contact", phone: "Phone", fullMenu: "Open the full menu", aMenu: "Menu", aMenuSub: "Dishes and prices", aReview: "Review", aReviewSub: "On Google, in 20 seconds", aCall: "Call", aWa: "WhatsApp", aWaSub: "Send a message", aRoute: "Directions", aRouteSub: "Navigate there", demoReview: "This opens the business's Google review form.", credit: "Page by IndigoTap" },
-    tr: { langLabel: "Dil", openNow: "Şu an açık, {t} saatine kadar", opensToday: "Kapalı, bugün {t} saatinde açılıyor", opensTomorrow: "Kapalı, yarın {t} saatinde açılıyor", opensOn: "Kapalı, açılış: {d}, {t}", closed: "Kapalı", closedUntil: "{d} tarihine kadar kapalı", closedUntilNote: "{d} tarihine kadar kapalı ({n})", bannerNow: "{d} tarihine kadar kapalı", bannerNowNote: "{d} tarihine kadar kapalı: {n}.", bannerSoon: "{a} – {b} arasında kapalı", bannerSoonNote: "{a} – {b} arasında kapalı: {n}.", closedFromTo: "Kapalı: {a} – {b}", closedOn: "Kapalı: {a}", range: "{a} – {b}", restDay: "Kapalı", tabMenu: "Menü", tabEvents: "Güncel", tabInfo: "Bilgi", hoursTitle: "Çalışma saatleri", contactTitle: "İletişim", phone: "Telefon", fullMenu: "Tüm menüyü aç", aMenu: "Menü", aMenuSub: "Yemekler ve fiyatlar", aReview: "Değerlendir", aReviewSub: "Google'da, 20 saniyede", aCall: "Ara", aWa: "WhatsApp", aWaSub: "Mesaj yaz", aRoute: "Yol tarifi", aRouteSub: "Yol tarifi al", demoReview: "Burada işletmenin Google değerlendirme formu açılır.", credit: "IndigoTap sayfası" },
-    ar: { langLabel: "اللغة", openNow: "مفتوح الآن حتى {t}", opensToday: "مغلق، يفتح اليوم الساعة {t}", opensTomorrow: "مغلق، يفتح غدًا الساعة {t}", opensOn: "مغلق، يفتح {d} الساعة {t}", closed: "مغلق", closedUntil: "مغلق حتى {d}", closedUntilNote: "مغلق حتى {d} ({n})", bannerNow: "مغلق حتى {d}", bannerNowNote: "مغلق حتى {d}: {n}.", bannerSoon: "مغلق من {a} إلى {b}", bannerSoonNote: "مغلق من {a} إلى {b}: {n}.", closedFromTo: "مغلق من {a} إلى {b}", closedOn: "مغلق {a}", range: "{a} – {b}", restDay: "مغلق", tabMenu: "القائمة", tabEvents: "الجديد", tabInfo: "معلومات", hoursTitle: "ساعات العمل", contactTitle: "الاتصال", phone: "الهاتف", fullMenu: "افتح القائمة الكاملة", aMenu: "القائمة", aMenuSub: "الأطباق والأسعار", aReview: "قيّم", aReviewSub: "على Google في 20 ثانية", aCall: "اتصل", aWa: "واتساب", aWaSub: "أرسل رسالة", aRoute: "الاتجاهات", aRouteSub: "انتقل إلى المكان", demoReview: "هنا يُفتح نموذج تقييم Google الخاص بالنشاط التجاري.", credit: "صفحة من IndigoTap" },
-    es: { langLabel: "Idioma", openNow: "Abierto ahora, hasta las {t}", opensToday: "Cerrado, abre hoy a las {t}", opensTomorrow: "Cerrado, abre mañana a las {t}", opensOn: "Cerrado, abre {d} a las {t}", closed: "Cerrado", closedUntil: "Cerrado hasta el {d}", closedUntilNote: "Cerrado hasta el {d} ({n})", bannerNow: "Cerrado hasta el {d}", bannerNowNote: "Cerrado hasta el {d}: {n}.", bannerSoon: "Cerrado del {a} al {b}", bannerSoonNote: "Cerrado del {a} al {b}: {n}.", closedFromTo: "Cerrado del {a} al {b}", closedOn: "Cerrado {a}", range: "{a} – {b}", restDay: "Cerrado", tabMenu: "Carta", tabEvents: "Novedades", tabInfo: "Info", hoursTitle: "Horario", contactTitle: "Contacto", phone: "Teléfono", fullMenu: "Abrir la carta completa", aMenu: "Carta", aMenuSub: "Platos y precios", aReview: "Opinar", aReviewSub: "En Google, en 20 segundos", aCall: "Llamar", aWa: "WhatsApp", aWaSub: "Escribir un mensaje", aRoute: "Cómo llegar", aRouteSub: "Navegar hasta aquí", demoReview: "Aquí se abre el formulario de opiniones de Google del negocio.", credit: "Página de IndigoTap" },
-    fr: { langLabel: "Langue", openNow: "Ouvert maintenant, jusqu'à {t}", opensToday: "Fermé, ouvre aujourd'hui à {t}", opensTomorrow: "Fermé, ouvre demain à {t}", opensOn: "Fermé, ouvre {d} à {t}", closed: "Fermé", closedUntil: "Fermé jusqu'au {d}", closedUntilNote: "Fermé jusqu'au {d} ({n})", bannerNow: "Fermé jusqu'au {d}", bannerNowNote: "Fermé jusqu'au {d} : {n}.", bannerSoon: "Fermé du {a} au {b}", bannerSoonNote: "Fermé du {a} au {b} : {n}.", closedFromTo: "Fermé du {a} au {b}", closedOn: "Fermé {a}", range: "{a} – {b}", restDay: "Fermé", tabMenu: "Carte", tabEvents: "Actualités", tabInfo: "Infos", hoursTitle: "Horaires", contactTitle: "Contact", phone: "Téléphone", fullMenu: "Ouvrir la carte complète", aMenu: "Carte", aMenuSub: "Plats et prix", aReview: "Avis", aReviewSub: "Sur Google, en 20 secondes", aCall: "Appeler", aWa: "WhatsApp", aWaSub: "Écrire un message", aRoute: "Itinéraire", aRouteSub: "Y aller", demoReview: "Ici s'ouvre le formulaire d'avis Google de l'établissement.", credit: "Page par IndigoTap" }
+    de: { aWaiter: "Bedienung rufen", aWaiterSub: "Direkt am Tisch", waiterAsk: "Tisch {n}: Bedienung rufen?", waiterYes: "Ja, rufen", waiterNo: "Abbrechen", waiterSent: "Die Bedienung wurde informiert. Bitte einen Moment Geduld.", waiterWait: "Sie haben gerade gerufen. Bitte kurz warten.", waiterFail: "Das hat leider nicht geklappt. Bitte winken Sie der Bedienung.", waiterTable: "Ihre Tischnummer", langLabel: "Sprache", openNow: "Jetzt geöffnet, bis {t} Uhr", opensToday: "Geschlossen, öffnet heute um {t} Uhr", opensTomorrow: "Geschlossen, öffnet morgen um {t} Uhr", opensOn: "Geschlossen, öffnet {d} um {t} Uhr", closed: "Geschlossen", closedUntil: "Geschlossen bis {d}", closedUntilNote: "Geschlossen bis {d} ({n})", bannerNow: "Betriebsurlaub bis {d}", bannerNowNote: "Betriebsurlaub bis {d}: {n}.", bannerSoon: "Ab {a} bis {b} geschlossen", bannerSoonNote: "Ab {a} bis {b} geschlossen: {n}.", closedFromTo: "Geschlossen {a} bis {b}", closedOn: "Geschlossen {a}", range: "{a} bis {b} Uhr", restDay: "Ruhetag", tabMenu: "Karte", tabEvents: "Aktuell", tabInfo: "Infos", hoursTitle: "Öffnungszeiten", contactTitle: "Kontakt", phone: "Telefon", fullMenu: "Komplette Speisekarte öffnen", aMenu: "Speisekarte", aMenuSub: "Gerichte und Preise", aReview: "Bewerten", aReviewSub: "Bei Google, in 20 Sekunden", aCall: "Anrufen", aWa: "WhatsApp", aWaSub: "Nachricht schreiben", aRoute: "Route", aRouteSub: "Zum Betrieb navigieren", demoReview: "Hier öffnet sich das Google-Bewertungsformular des Betriebs.", credit: "Seite von IndigoTap" },
+    en: { aWaiter: "Call the waiter", aWaiterSub: "From your table", waiterAsk: "Table {n}: call the waiter?", waiterYes: "Yes, call", waiterNo: "Cancel", waiterSent: "The staff has been notified. Please wait a moment.", waiterWait: "You just called. Please wait a moment.", waiterFail: "That did not work. Please wave to the staff.", waiterTable: "Your table number", langLabel: "Language", openNow: "Open now, until {t}", opensToday: "Closed, opens today at {t}", opensTomorrow: "Closed, opens tomorrow at {t}", opensOn: "Closed, opens {d} at {t}", closed: "Closed", closedUntil: "Closed until {d}", closedUntilNote: "Closed until {d} ({n})", bannerNow: "Closed until {d}", bannerNowNote: "Closed until {d}: {n}.", bannerSoon: "Closed from {a} to {b}", bannerSoonNote: "Closed from {a} to {b}: {n}.", closedFromTo: "Closed {a} to {b}", closedOn: "Closed {a}", range: "{a} – {b}", restDay: "Closed", tabMenu: "Menu", tabEvents: "Current", tabInfo: "Info", hoursTitle: "Opening hours", contactTitle: "Contact", phone: "Phone", fullMenu: "Open the full menu", aMenu: "Menu", aMenuSub: "Dishes and prices", aReview: "Review", aReviewSub: "On Google, in 20 seconds", aCall: "Call", aWa: "WhatsApp", aWaSub: "Send a message", aRoute: "Directions", aRouteSub: "Navigate there", demoReview: "This opens the business's Google review form.", credit: "Page by IndigoTap" },
+    tr: { aWaiter: "Garson çağır", aWaiterSub: "Masanızdan", waiterAsk: "Masa {n}: garson çağrılsın mı?", waiterYes: "Evet, çağır", waiterNo: "İptal", waiterSent: "Personele haber verildi. Lütfen bir an bekleyin.", waiterWait: "Az önce çağırdınız. Lütfen kısa bir süre bekleyin.", waiterFail: "Bu çalışmadı. Lütfen personele el sallayın.", waiterTable: "Masa numaranız", langLabel: "Dil", openNow: "Şu an açık, {t} saatine kadar", opensToday: "Kapalı, bugün {t} saatinde açılıyor", opensTomorrow: "Kapalı, yarın {t} saatinde açılıyor", opensOn: "Kapalı, açılış: {d}, {t}", closed: "Kapalı", closedUntil: "{d} tarihine kadar kapalı", closedUntilNote: "{d} tarihine kadar kapalı ({n})", bannerNow: "{d} tarihine kadar kapalı", bannerNowNote: "{d} tarihine kadar kapalı: {n}.", bannerSoon: "{a} – {b} arasında kapalı", bannerSoonNote: "{a} – {b} arasında kapalı: {n}.", closedFromTo: "Kapalı: {a} – {b}", closedOn: "Kapalı: {a}", range: "{a} – {b}", restDay: "Kapalı", tabMenu: "Menü", tabEvents: "Güncel", tabInfo: "Bilgi", hoursTitle: "Çalışma saatleri", contactTitle: "İletişim", phone: "Telefon", fullMenu: "Tüm menüyü aç", aMenu: "Menü", aMenuSub: "Yemekler ve fiyatlar", aReview: "Değerlendir", aReviewSub: "Google'da, 20 saniyede", aCall: "Ara", aWa: "WhatsApp", aWaSub: "Mesaj yaz", aRoute: "Yol tarifi", aRouteSub: "Yol tarifi al", demoReview: "Burada işletmenin Google değerlendirme formu açılır.", credit: "IndigoTap sayfası" },
+    ar: { aWaiter: "اطلب النادل", aWaiterSub: "من طاولتك", waiterAsk: "الطاولة {n}: هل تريد استدعاء النادل؟", waiterYes: "نعم، استدعِ", waiterNo: "إلغاء", waiterSent: "تم إبلاغ الموظفين. يرجى الانتظار قليلًا.", waiterWait: "لقد اتصلت للتو. يرجى الانتظار قليلًا.", waiterFail: "لم تنجح العملية. يرجى التلويح للموظف.", waiterTable: "رقم طاولتك", langLabel: "اللغة", openNow: "مفتوح الآن حتى {t}", opensToday: "مغلق، يفتح اليوم الساعة {t}", opensTomorrow: "مغلق، يفتح غدًا الساعة {t}", opensOn: "مغلق، يفتح {d} الساعة {t}", closed: "مغلق", closedUntil: "مغلق حتى {d}", closedUntilNote: "مغلق حتى {d} ({n})", bannerNow: "مغلق حتى {d}", bannerNowNote: "مغلق حتى {d}: {n}.", bannerSoon: "مغلق من {a} إلى {b}", bannerSoonNote: "مغلق من {a} إلى {b}: {n}.", closedFromTo: "مغلق من {a} إلى {b}", closedOn: "مغلق {a}", range: "{a} – {b}", restDay: "مغلق", tabMenu: "القائمة", tabEvents: "الجديد", tabInfo: "معلومات", hoursTitle: "ساعات العمل", contactTitle: "الاتصال", phone: "الهاتف", fullMenu: "افتح القائمة الكاملة", aMenu: "القائمة", aMenuSub: "الأطباق والأسعار", aReview: "قيّم", aReviewSub: "على Google في 20 ثانية", aCall: "اتصل", aWa: "واتساب", aWaSub: "أرسل رسالة", aRoute: "الاتجاهات", aRouteSub: "انتقل إلى المكان", demoReview: "هنا يُفتح نموذج تقييم Google الخاص بالنشاط التجاري.", credit: "صفحة من IndigoTap" },
+    es: { aWaiter: "Llamar al camarero", aWaiterSub: "En su mesa", waiterAsk: "Mesa {n}: ¿llamar al camarero?", waiterYes: "Sí, llamar", waiterNo: "Cancelar", waiterSent: "Se ha avisado al personal. Un momento, por favor.", waiterWait: "Acaba de llamar. Espere un momento.", waiterFail: "No ha funcionado. Haga una seña al personal.", waiterTable: "Su número de mesa", langLabel: "Idioma", openNow: "Abierto ahora, hasta las {t}", opensToday: "Cerrado, abre hoy a las {t}", opensTomorrow: "Cerrado, abre mañana a las {t}", opensOn: "Cerrado, abre {d} a las {t}", closed: "Cerrado", closedUntil: "Cerrado hasta el {d}", closedUntilNote: "Cerrado hasta el {d} ({n})", bannerNow: "Cerrado hasta el {d}", bannerNowNote: "Cerrado hasta el {d}: {n}.", bannerSoon: "Cerrado del {a} al {b}", bannerSoonNote: "Cerrado del {a} al {b}: {n}.", closedFromTo: "Cerrado del {a} al {b}", closedOn: "Cerrado {a}", range: "{a} – {b}", restDay: "Cerrado", tabMenu: "Carta", tabEvents: "Novedades", tabInfo: "Info", hoursTitle: "Horario", contactTitle: "Contacto", phone: "Teléfono", fullMenu: "Abrir la carta completa", aMenu: "Carta", aMenuSub: "Platos y precios", aReview: "Opinar", aReviewSub: "En Google, en 20 segundos", aCall: "Llamar", aWa: "WhatsApp", aWaSub: "Escribir un mensaje", aRoute: "Cómo llegar", aRouteSub: "Navegar hasta aquí", demoReview: "Aquí se abre el formulario de opiniones de Google del negocio.", credit: "Página de IndigoTap" },
+    fr: { aWaiter: "Appeler le serveur", aWaiterSub: "À votre table", waiterAsk: "Table {n} : appeler le serveur ?", waiterYes: "Oui, appeler", waiterNo: "Annuler", waiterSent: "Le personnel a été prévenu. Un instant, s'il vous plaît.", waiterWait: "Vous venez d'appeler. Patientez un instant.", waiterFail: "Cela n'a pas fonctionné. Faites signe au personnel.", waiterTable: "Votre numéro de table", langLabel: "Langue", openNow: "Ouvert maintenant, jusqu'à {t}", opensToday: "Fermé, ouvre aujourd'hui à {t}", opensTomorrow: "Fermé, ouvre demain à {t}", opensOn: "Fermé, ouvre {d} à {t}", closed: "Fermé", closedUntil: "Fermé jusqu'au {d}", closedUntilNote: "Fermé jusqu'au {d} ({n})", bannerNow: "Fermé jusqu'au {d}", bannerNowNote: "Fermé jusqu'au {d} : {n}.", bannerSoon: "Fermé du {a} au {b}", bannerSoonNote: "Fermé du {a} au {b} : {n}.", closedFromTo: "Fermé du {a} au {b}", closedOn: "Fermé {a}", range: "{a} – {b}", restDay: "Fermé", tabMenu: "Carte", tabEvents: "Actualités", tabInfo: "Infos", hoursTitle: "Horaires", contactTitle: "Contact", phone: "Téléphone", fullMenu: "Ouvrir la carte complète", aMenu: "Carte", aMenuSub: "Plats et prix", aReview: "Avis", aReviewSub: "Sur Google, en 20 secondes", aCall: "Appeler", aWa: "WhatsApp", aWaSub: "Écrire un message", aRoute: "Itinéraire", aRouteSub: "Y aller", demoReview: "Ici s'ouvre le formulaire d'avis Google de l'établissement.", credit: "Page par IndigoTap" }
   };
   var LOC = { de: "de-DE", en: "en-GB", tr: "tr-TR", ar: "ar-u-nu-latn", es: "es-ES", fr: "fr-FR" };
   var NATIVE = { de: "Deutsch", en: "English", tr: "Türkçe", ar: "العربية", es: "Español", fr: "Français" };
@@ -301,25 +361,67 @@ var CLIENT = {
 
     // Schnellzugriff
     var act = $("actions"); act.innerHTML = "";
+
+    var ICONS = {
+      book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+      star: '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+      phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+      chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+      bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+    };
+    function addWaiter() {
+      var W = C.callWaiter, COOL = (W.cooldownSec || 60) * 1000, last = 0, KEY = "it-call-" + (C.name || ""), sheet = null;
+      var tbl = (new URLSearchParams(location.search).get(W.param || "tisch") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 6);
+      try { last = +localStorage.getItem(KEY) || 0; } catch (e) {}
+      function closeSheet() { if (sheet) { sheet.remove(); sheet = null; } }
+      function send(n) {
+        var body = JSON.stringify({ topic: W.topic, title: (C.name || "IndigoTap") + ": Tisch " + n, message: "Tisch " + n + " ruft die Bedienung", priority: 4, tags: ["bell"] });
+        fetch("https://ntfy.sh/", { method: "POST", body: body }).then(function (r) {
+          if (!r.ok) throw new Error("send");
+          last = Date.now(); try { localStorage.setItem(KEY, String(last)); } catch (e) {}
+          say(t("waiterSent"));
+        }).catch(function () { say(t("waiterFail")); });
+      }
+      function open() {
+        if (Date.now() - last < COOL) { say(t("waiterWait")); return; }
+        closeSheet();
+        sheet = el("div", "sheet"); var box = el("div", "box"), q = el("p", "q"), input = null;
+        if (tbl) q.textContent = t("waiterAsk", { n: tbl });
+        else { q.textContent = t("waiterTable"); input = el("input", "tin"); input.type = "text"; input.inputMode = "numeric"; input.maxLength = 6; input.setAttribute("aria-label", t("waiterTable")); }
+        box.appendChild(q); if (input) box.appendChild(input);
+        var row = el("div", "row"), no = el("button", "no", t("waiterNo")), yes = el("button", "yes", t("waiterYes"));
+        no.type = "button"; yes.type = "button";
+        no.addEventListener("click", closeSheet);
+        yes.addEventListener("click", function () {
+          var n = tbl || (input ? input.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 6) : "");
+          if (!n) { if (input) input.focus(); return; }
+          closeSheet(); send(n);
+        });
+        row.appendChild(no); row.appendChild(yes); box.appendChild(row); sheet.appendChild(box);
+        sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); });
+        document.body.appendChild(sheet); if (input) input.focus();
+      }
+      addAct(t("aWaiter"), t("aWaiterSub"), { icon: "bell", click: open });
+    }
     function addAct(label, sub, opts) {
       var node = opts.href ? el("a", "act" + (opts.primary ? " primary" : "")) : el("button", "act" + (opts.primary ? " primary" : ""));
       if (opts.href) { node.href = opts.href; if (/^https:/.test(opts.href)) { node.target = "_blank"; node.rel = "noopener"; } } else node.type = "button";
+      if (opts.icon && ICONS[opts.icon]) { var ic = el("span", "ic"); ic.innerHTML = ICONS[opts.icon]; node.appendChild(ic); }
       node.appendChild(el("b", null, label)); var sp = el("span"); if (opts.bidi) { var bd2 = document.createElement("bdi"); bd2.textContent = sub; sp.appendChild(bd2); } else sp.textContent = sub; node.appendChild(sp);
       if (opts.click) node.addEventListener("click", opts.click);
       act.appendChild(node);
     }
-    if (hasMenu) addAct(t("aMenu"), t("aMenuSub"), { primary: true, click: function () { show("menu"); $("tabs").scrollIntoView({ block: "start" }); } });
-    if (isHttps(C.reviewUrl)) addAct(t("aReview"), t("aReviewSub"), { href: C.reviewUrl });
-    else if (C.demo) addAct(t("aReview"), t("aReviewSub"), { click: function () { say(t("demoReview")); } });
-    if (C.phone) addAct(t("aCall"), L(C.phoneSub) || C.phone, { bidi: !L(C.phoneSub), href: "tel:" + C.phone.replace(/[^\d+]/g, "") });
-    if (C.whatsapp) addAct(t("aWa"), t("aWaSub"), { href: "https://wa.me/" + C.whatsapp.replace(/\D/g, "") });
-    if (C.address) addAct(t("aRoute"), t("aRouteSub"), { href: "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(C.address) });
+    if (hasMenu) addAct(t("aMenu"), t("aMenuSub"), { icon: "book", primary: true, click: function () { show("menu"); $("tabs").scrollIntoView({ block: "start" }); } });
+    if (isHttps(C.reviewUrl)) addAct(t("aReview"), t("aReviewSub"), { icon: "star", href: C.reviewUrl });
+    else if (C.demo) addAct(t("aReview"), t("aReviewSub"), { icon: "star", click: function () { say(t("demoReview")); } });
+    if (C.phone) addAct(t("aCall"), L(C.phoneSub) || C.phone, { icon: "phone", bidi: !L(C.phoneSub), href: "tel:" + C.phone.replace(/[^\d+]/g, "") });
+    if (C.whatsapp) addAct(t("aWa"), t("aWaSub"), { icon: "chat", href: "https://wa.me/" + C.whatsapp.replace(/\D/g, "") });
+    if (C.address) addAct(t("aRoute"), t("aRouteSub"), { icon: "pin", href: "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(C.address) });
+    if (C.callWaiter && /^[A-Za-z0-9_-]{8,64}$/.test(C.callWaiter.topic || "")) addWaiter();
   }
 
   lang = choose();
   render();
 })();
 </script>
-
-</body>
-</html>
