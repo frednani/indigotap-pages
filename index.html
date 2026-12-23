@@ -155,6 +155,15 @@ section { padding-block: 64px; }
 .faq details[open] summary::after { content: "\2013"; }
 .faq summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
 .faq details p { color: var(--muted); margin-top: 10px; max-width: 62ch; }
+.price { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.price > div { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.price .t { font-size: 13px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; color: var(--brand); }
+.price .amt { font-family: var(--font-display); font-weight: 800; font-size: 48px; letter-spacing: -0.03em; line-height: 1; }
+.price .amt small { font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+.price p { color: var(--muted); font-size: 15px; }
+.price .hl { background: var(--stage); color: #fff; border-color: var(--stage); }
+.price .hl .t { color: var(--amber); } .price .hl .amt small, .price .hl p { color: #d7dbf5; }
+.pnote { margin-top: 18px; color: var(--muted); font-size: 14px; max-width: 62ch; }
 footer { border-top: 1px solid var(--line); padding-block: 24px 40px; font-size: 14px; color: var(--muted); }
 </style>
 </head>
@@ -166,7 +175,7 @@ footer { border-top: 1px solid var(--line); padding-block: 24px 40px; font-size:
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path class="arc a1" d="M9 11c4 3.6 4 6.4 0 10"/><path class="arc a2" d="M15 7c6.4 5.6 6.4 12.4 0 18"/><path class="arc a3" d="M21 3c8.8 8 8.8 18 0 26"/></svg>
       <span>Indigo<b>Tap</b></span>
     </div>
-    <div class="navlinks"><a href="#beispiel">Beispiel</a><a href="#fragen">Fragen</a><a class="btn ghost" href="#kontakt">Kontakt</a></div>
+    <div class="navlinks"><a href="#beispiel">Beispiel</a><a href="#preise">Preise</a><a href="#fragen">Fragen</a><a class="btn ghost" href="#kontakt">Kontakt</a></div>
   </nav>
 
   <header class="hero">
@@ -296,6 +305,7 @@ footer { border-top: 1px solid var(--line); padding-block: 24px 40px; font-size:
         <p class="eyebrow">Beispiel zum Ausprobieren</p>
         <h2>So sieht es für Ihre Gäste aus</h2>
         <p class="lead">Tippen Sie rechts auf die vier Bereiche. Das Café und alle Angaben sind frei erfunden. Für Ihren Betrieb nehme ich Ihren Namen, Ihre Preise und Ihre Farben.</p>
+        <a class="btn ghost" href="vorlage/">Ganze Beispielseite öffnen</a>
       </div>
       <div>
         <div class="phone2">
@@ -363,6 +373,20 @@ footer { border-top: 1px solid var(--line); padding-block: 24px 40px; font-size:
     </div>
   </section>
 
+  <section id="preise">
+    <div class="head">
+      <p class="eyebrow">Preise</p>
+      <h2>Ein fester Preis, ohne Überraschungen</h2>
+      <p class="lead">Erst zwei Wochen testen. Danach zahlen Sie nur, wenn Sie weitermachen möchten.</p>
+    </div>
+    <div class="price">
+      <div><span class="t">Testzeit</span><span class="amt">0 €<small>2 Wochen</small></span><p>Ihre Seite und Ihre Karte zum Ausprobieren. Ohne Verpflichtung, ohne Kosten.</p></div>
+      <div><span class="t">Einrichtung</span><span class="amt">29 €<small>einmalig</small></span><p>Ihre Seite mit Speisekarte, Zeiten und Bewertungsknopf, dazu die erste Karte. Das zahlen Sie erst, wenn Sie nach dem Test weitermachen.</p></div>
+      <div class="hl"><span class="t">Laufend</span><span class="amt">15 €<small>pro Monat</small></span><p>Hosting und alle Änderungen per Telefon oder WhatsApp. Sie können jeden Monat kündigen.</p></div>
+    </div>
+    <p class="pnote">Alle Preise in Euro. Weitere Karten oder Aufsteller für Tisch und Theke auf Anfrage.</p>
+  </section>
+
   <section id="fragen" class="faq">
     <div class="head">
       <p class="eyebrow">Häufige Fragen</p>
@@ -370,7 +394,7 @@ footer { border-top: 1px solid var(--line); padding-block: 24px 40px; font-size:
     </div>
     <details><summary>Brauchen meine Gäste eine App?</summary><p>Nein. Die meisten neueren iPhones und Android-Handys lesen die Karte direkt. Für ältere Handys gibt es den QR-Code auf der Karte.</p></details>
     <details><summary>Was passiert, wenn sich meine Preise ändern?</summary><p>Sie sagen mir Bescheid, und ich passe die Seite an. Die Karte am Tisch bleibt dieselbe, Sie müssen nichts neu drucken.</p></details>
-    <details><summary>Was kostet das?</summary><p>Der Test von zwei Wochen ist kostenlos. Wenn Sie danach weitermachen möchten, nenne ich Ihnen vorher einen festen Preis, ohne versteckte Kosten.</p></details>
+    <details><summary>Was kostet das?</summary><p>Der Test von zwei Wochen ist kostenlos. Danach zahlen Sie einmalig 29 € für die Einrichtung und 15 € pro Monat. Sie können jeden Monat kündigen, es gibt keine versteckten Kosten.</p></details>
     <details><summary>Darf ich Gäste für eine Bewertung belohnen?</summary><p>Nein, das erlaubt Google nicht. Die Karte führt Gäste einfach zum normalen Bewertungsformular, ohne Auswahl und ohne Gegenleistung.</p></details>
     <details><summary>Werden Daten von meinen Gästen gespeichert?</summary><p>Nein. Die Seiten zeigen nur Ihre Informationen. Es gibt keine Anmeldung und keine Formulare, in die Gäste persönliche Daten eintragen müssen.</p></details>
     <details><summary>Wie fängt es an?</summary><p>Nach einem kurzen Gespräch bekommen Sie von mir einen Entwurf Ihrer Seite. Erst wenn Sie damit zufrieden sind, wird die Karte eingerichtet.</p></details>
